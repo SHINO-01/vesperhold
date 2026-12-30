@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { fbm, hashString, mulberry32 } from '../src/engine/Prng.ts';
+import { CHUNK, CHUNKS_X, CHUNKS_Y, PLAYER_RADIUS, WORLD_H, WORLD_W } from '../src/game/constants.ts';
+import { Pathfinder } from '../src/game/Pathfinder.ts';
+import { Player } from '../src/game/Player.ts';
+import { BIOME_IDS } from '../src/game/terrain.ts';
+import { SPAWN, TOWNS, World } from '../src/game/World.ts';
+import { AoIManager, HYSTERESIS, chunkIndexOf, neighbourhood, roomName } from '../src/net/AoIManager.ts';
+import { makeHero } from './helpers.ts';
+
+const world = new World();
+
+describe('seeded generation', () => {
+  it('repeats a PRNG stream for a seed and differs between seeds', () => {
+    const run = (s: number): number[] => {
+      const r = mulberry32(s);
+      return Array.from({ length: 200 }, () => r());
+    };
+    expect(run(42)).toEqual(run(42));
+    expect(run(42)).not.toEqual(run(43));
+    expect(run(7).every((v) => v >= 0 && v < 1)).toBe(true);
+  });
+  it('pins known values, so an engine change that would split peers fails here', () => {
+    const r = mulberry32(1);
+    expect([r(), r(), r()].map((v) => v.toFixed(6))).toEqual(['0.627074', '0.002736', '0.527447']);
+    expect(hashString('dredge')).toBe(hashString('dredge'));
+    expect(fbm(3.2, 8.1, 9, 4)).toBe(fbm(3.2, 8.1, 9, 4));
+  });
+  it('builds the same map twice', () => {
+    const again = new World();
+    expect(again.terrain).toEqual(world.terrain);
+    expect(again.flags).toEqual(world.flags);
+    expect(again.elevation).toEqual(world.elevation);
+    expect(again.spots.map((s) => s.id)).toEqual(world.spots.map((s) => s.id));
+    expect(again.flora.flat()).toEqual(world.flora.flat());
+  });
+  it('contains all five biomes, ten flora and every anomaly', () => {
+    const biomes = new Set<number>();
+    for (let y = 2; y < WORLD_H; y += 6) for (let x = 2; x < WORLD_W; x += 6) biomes.add(world.biomeAt(x, y));
+    expect(biomes.size).toBe(BIOME_IDS.length);
+    expect(new Set(world.flora.flat().map((f) => f.kind)).size).toBe(10);
+    const types = new Set(world.spots.map((s) => s.type));
+    for (const t of ['rift', 'timebleed', 'saltbound', 'falsebell', 'echo', 'wyrm', 'checkpoint', 'valve', 'pylon'] as const) expect(types.has(t)).toBe(true);
+  });
+});
+
+describe('the first road', () => {
+  it('has no packs or ambushers, and exactly one Hollowed to avoid', () => {
+    const near = world.mobs.filter((m) => Math.hypot(m.x - SPAWN.x, m.y - SPAWN.y) < 20).map((m) => m.kind);
+    expect(near.filter((k) => k === 'hollowed')).toHaveLength(1);
+    expect(near).not.toContain('dredgeHound');
+    expect(near).not.toContain('graft');
+  });
+});
+
+describe('collision', () => {
+  it('treats everything beyond the edge as solid', () => {
+    for (const [x, y] of [[-1, 5], [5, -1], [WORLD_W + 1, 5], [5, WORLD_H + 1]] as const) expect(world.solid(x, y)).toBe(true);
+  });
+  it('leaves the spawn open and connects it to every town', () => {
+    expect(world.blocked(SPAWN.x, SPAWN.y, PLAYER_RADIUS)).toBe(false);
+    const seen = new Uint8Array(WORLD_W * WORLD_H);
+    const queue = [Math.floor(SPAWN.y) * WORLD_W + Math.floor(SPAWN.x)];
+    seen[queue[0] as number] = 1;
+    for (let i = 0; i < queue.length; i++) {
+      const at = queue[i] as number;
+      for (const d of [1, -1, WORLD_W, -WORLD_W]) {
+        const n = at + d;
+        if (n < 0 || n >= seen.length || seen[n] || world.solid((n % WORLD_W) + 0.5, Math.floor(n / WORLD_W) + 0.5)) continue;
+        seen[n] = 1;
+        queue.push(n);
+      }
+    }
+    const near = (x: number, y: number): boolean => {
+      for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) if (seen[(Math.floor(y) + oy) * WORLD_W + Math.floor(x) + ox]) return true;
+      return false;
+    };
+    for (const t of TOWNS) expect(near(t.x, t.y), t.name).toBe(true);
+    for (const s of world.spots) expect(near(s.x, s.y), s.id).toBe(true);
+  });
+  it('never lets a walking player into a wall, whatever they press', () => {
+    const p = new Player(world, makeHero());
+    const r = mulberry32(99);
+    let mx = 0;
+    let my = 0;
+    for (let i = 0; i < 20_000; i++) {
+      if (i % 40 === 0) {
+        const a = r() * Math.PI * 2;
+        mx = Math.cos(a);
+        my = Math.sin(a);
+      }
+      p.move(mx, my, r() > 0.5, 1 / 60);
+      if (world.blocked(p.x, p.y, PLAYER_RADIUS * 0.98)) throw new Error(`inside a wall at ${p.x}, ${p.y}`);
+    }
+  });
+  it('finds a path around obstacles', () => {
+    const path = new Pathfinder(world);
+    expect(path.find(SPAWN.x, SPAWN.y, SPAWN.x + 13, SPAWN.y + 1)).toBe(true);
+    for (let i = 0; i < path.length; i++) expect(world.solid(path.xs[i] as number, path.ys[i] as number)).toBe(false);
+  });
+});
+
+describe('area of interest', () => {
+  it('names rooms by biome and chunk', () => {
+    expect(roomName('sunken', 3, 2)).toBe('dredge-chunk-sunken-3-2');
+    const names = new Set<string>();
+    for (let cy = 0; cy < CHUNKS_Y; cy++) for (let cx = 0; cx < CHUNKS_X; cx++) names.add(roomName(world.chunkBiome(cx, cy), cx, cy));
+    expect(names.size).toBe(CHUNKS_X * CHUNKS_Y);
+  });
+  it('subscribes to the active chunk and its eight neighbours only', () => {
+    const n = neighbourhood(3, 2);
+    expect(n).toHaveLength(9);
+    expect(n[0]).toBe(chunkIndexOf(3, 2));
+    expect(new Set(n).size).toBe(9);
+    expect(neighbourhood(0, 0)).toHaveLength(4);
+    expect(neighbourhood(4, 0)).toHaveLength(6);
+  });
+  it('does not thrash when someone paces along a border', () => {
+    const a = new AoIManager();
+    expect(a.update(CHUNK * 3 - 0.5, CHUNK * 2 + 5)).toBe(true);
+    expect(a.update(CHUNK * 3 + 0.5, CHUNK * 2 + 5)).toBe(false);
+    expect(a.update(CHUNK * 3 + HYSTERESIS + 0.1, CHUNK * 2 + 5)).toBe(true);
+    expect(a.active).toBe(chunkIndexOf(3, 2));
+  });
+});

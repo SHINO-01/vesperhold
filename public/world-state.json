@@ -1,0 +1,284 @@
+{
+  "checksum": "9f3a0b4d5d85a3b0ade91a80faaa62dde1cd3e76500b6b5c9bfa6956fe968105",
+  "chronicleEntries": [
+    {
+      "author": "Office of the Edict",
+      "body": "The Salt and Iron Edict is extended for one further season. This is the fourteenth extension and remains a temporary measure. Dike levies rise by a fifth from the first of the month.",
+      "createdAt": 1792627200000,
+      "credibility": 60,
+      "entryHash": "a1477ea9cbf141702578747f18cd1557af4e6692ce7b6eaf8b6e3ae044edf9fb",
+      "expiresAt": 0,
+      "kind": "decree",
+      "region": "sunken"
+    },
+    {
+      "author": "Maud Fennick",
+      "body": "Salt came eleven days late. I weighed it and it was light, so I tasted it and it was half chalk. Shared it out by the head. If anybody from the Guild is reading this I'd like a word, I'm in most evenings.",
+      "createdAt": 1794268800000,
+      "credibility": 55,
+      "entryHash": "ccdba6b6be6df742190cc0a332859fc2277f89b2302300e5fa1dceaa85b32eb1",
+      "expiresAt": 0,
+      "kind": "record",
+      "region": "sunken"
+    },
+    {
+      "author": "a dike hand",
+      "body": "three of the west dike lads gone since monday. tam orrell said he could hear the chapel bell. we havent got a chapel its been under water since before i was born",
+      "createdAt": 1795305600000,
+      "credibility": 22,
+      "entryHash": "5afd589b8bb138e69d74a5b9fa8e73a5b1881210093f7f27317aa021fe5339c1",
+      "expiresAt": 0,
+      "kind": "rumor",
+      "region": "sunken"
+    },
+    {
+      "author": "The Choir of Censors",
+      "body": "The faithful are reminded that the fissures were caused by witches, and that there were never dragons on the shrines. Any person who remembers dragons on the shrines should call at the Dean's office, weekdays, before noon.",
+      "createdAt": 1793232000000,
+      "credibility": 70,
+      "entryHash": "a7be3b641fa77d6e7d2283fdde81b49de946a4149dfda35a72aadc84860ce93e",
+      "expiresAt": 0,
+      "kind": "decree",
+      "region": "gilded"
+    },
+    {
+      "author": "Ansel Crewe",
+      "body": "There is a grey scum on the river below the sluice, downstream side only. I mention it because two guests asked. The terrace remains open.",
+      "createdAt": 1795046400000,
+      "credibility": 40,
+      "entryHash": "0a0569e7264681f31a339698033994ce61703a9d11e5ceed23d798bdaf5a237e",
+      "expiresAt": 0,
+      "kind": "record",
+      "region": "gilded"
+    },
+    {
+      "author": "Red Seal Guild",
+      "body": "All Salt-Fern picked on the Flats must be declared at the counter. This includes children. Prices are under review and will be going up.",
+      "createdAt": 1793664000000,
+      "credibility": 50,
+      "entryHash": "5483638421e14ad98319dba44fc694b7f2a62231962800162a9b660f25d24c4d",
+      "expiresAt": 0,
+      "kind": "decree",
+      "region": "salt"
+    },
+    {
+      "author": "Bette Sorrel",
+      "body": "Someone's digging at the East Pit at night. I saw what was in the baskets and it was long and curved and it wasn't bloody salt. The sacks that come out say SALT on them. I can read, you know.",
+      "createdAt": 1795564800000,
+      "credibility": 35,
+      "entryHash": "17507443c2805642e3c77a81c43f4eb651ddb6ee133f11cd38325c1aaede1e45",
+      "expiresAt": 0,
+      "kind": "rumor",
+      "region": "salt"
+    },
+    {
+      "author": "Wenna Thrice-Born",
+      "body": "Stags have moved their trail a mile east. I went and stood on the old one to see why. It's warm, and it goes up and down a bit. Use the new one.",
+      "createdAt": 1794614400000,
+      "credibility": 44,
+      "entryHash": "badfae74a3ecc1070d0988c82bb8186858c402e8107ee179538601337fe1463b",
+      "expiresAt": 0,
+      "kind": "record",
+      "region": "blackbough"
+    },
+    {
+      "author": "Provost Ilmarin",
+      "body": "The lights over the observatories are routine and miners should stop asking about them. A shift was lost on Thursday because everybody was looking up.",
+      "createdAt": 1793923200000,
+      "credibility": 58,
+      "entryHash": "fde5c167fa25129689c187f4a0c49560284ed05ef92b8469b68016c240489c67",
+      "expiresAt": 0,
+      "kind": "decree",
+      "region": "cinder"
+    },
+    {
+      "author": "Dunstan Pike",
+      "body": "Lost shaft nine. It didn't fall in, it filled up, from the bottom, with something purple. Everyone got out except Merrick's lunch. Relays were on all night, same as when we lost seven and same as when we lost four.",
+      "createdAt": 1795737600000,
+      "credibility": 48,
+      "entryHash": "a455c3842314cc45bcef2ed604e93b67adda5e00a0552a73a9e0964ca0e09268",
+      "expiresAt": 0,
+      "kind": "record",
+      "region": "cinder"
+    }
+  ],
+  "exportedAt": 1796083200000,
+  "globalMeters": {
+    "dragonAlignment": {
+      "t": 1796083200000,
+      "v": 34
+    },
+    "leakedTruth": {
+      "t": 1796083200000,
+      "v": 12
+    },
+    "riftSeverity": {
+      "t": 1796083200000,
+      "v": 46
+    },
+    "wardIntegrity": {
+      "t": 1796083200000,
+      "v": 58
+    }
+  },
+  "regions": {
+    "blackbough": {
+      "controlledBy": {
+        "t": 1796083200000,
+        "v": "briar"
+      },
+      "dredgeLevel": {
+        "t": 1796083200000,
+        "v": 42
+      },
+      "id": "blackbough",
+      "priceModifier": {
+        "t": 1796083200000,
+        "v": 1.8719999999999999
+      },
+      "scrutiny": {
+        "t": 1796083200000,
+        "v": 18
+      },
+      "supplySaltFern": {
+        "t": 1796083200000,
+        "v": 420
+      },
+      "taxHaltUntil": {
+        "t": 1796083200000,
+        "v": 0
+      },
+      "trust": {
+        "t": 1796083200000,
+        "v": 36
+      }
+    },
+    "cinder": {
+      "controlledBy": {
+        "t": 1796083200000,
+        "v": "conclave"
+      },
+      "dredgeLevel": {
+        "t": 1796083200000,
+        "v": 57
+      },
+      "id": "cinder",
+      "priceModifier": {
+        "t": 1796083200000,
+        "v": 2.4839999999999995
+      },
+      "scrutiny": {
+        "t": 1796083200000,
+        "v": 30
+      },
+      "supplySaltFern": {
+        "t": 1796083200000,
+        "v": 260
+      },
+      "taxHaltUntil": {
+        "t": 1796083200000,
+        "v": 0
+      },
+      "trust": {
+        "t": 1796083200000,
+        "v": 33
+      }
+    },
+    "gilded": {
+      "controlledBy": {
+        "t": 1796083200000,
+        "v": "iron"
+      },
+      "dredgeLevel": {
+        "t": 1796083200000,
+        "v": 14
+      },
+      "id": "gilded",
+      "priceModifier": {
+        "t": 1796083200000,
+        "v": 0.992
+      },
+      "scrutiny": {
+        "t": 1796083200000,
+        "v": 34
+      },
+      "supplySaltFern": {
+        "t": 1796083200000,
+        "v": 640
+      },
+      "taxHaltUntil": {
+        "t": 1796083200000,
+        "v": 0
+      },
+      "trust": {
+        "t": 1796083200000,
+        "v": 62
+      }
+    },
+    "salt": {
+      "controlledBy": {
+        "t": 1796083200000,
+        "v": "redseal"
+      },
+      "dredgeLevel": {
+        "t": 1796083200000,
+        "v": 48
+      },
+      "id": "salt",
+      "priceModifier": {
+        "t": 1796083200000,
+        "v": 2.1719999999999997
+      },
+      "scrutiny": {
+        "t": 1796083200000,
+        "v": 26
+      },
+      "supplySaltFern": {
+        "t": 1796083200000,
+        "v": 310
+      },
+      "taxHaltUntil": {
+        "t": 1796083200000,
+        "v": 0
+      },
+      "trust": {
+        "t": 1796083200000,
+        "v": 41
+      }
+    },
+    "sunken": {
+      "controlledBy": {
+        "t": 1796083200000,
+        "v": "lantern"
+      },
+      "dredgeLevel": {
+        "t": 1796083200000,
+        "v": 46
+      },
+      "id": "sunken",
+      "priceModifier": {
+        "t": 1796083200000,
+        "v": 2.032
+      },
+      "scrutiny": {
+        "t": 1796083200000,
+        "v": 20
+      },
+      "supplySaltFern": {
+        "t": 1796083200000,
+        "v": 380
+      },
+      "taxHaltUntil": {
+        "t": 1796083200000,
+        "v": 0
+      },
+      "trust": {
+        "t": 1796083200000,
+        "v": 48
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "worldEvents": [],
+  "worldVersion": 1
+}
