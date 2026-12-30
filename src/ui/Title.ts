@@ -4,7 +4,7 @@ import { ALLEGIANCES, type Allegiance, FACTIONS } from '../game/content/factions
 import { FRAGMENTS } from '../game/content/lore.ts';
 import { ORIGIN_IDS, type Character, type OriginId, cleanText, createCharacter } from '../game/character.ts';
 import { levelOf } from '../game/Progress.ts';
-import { SPAWN } from '../game/World.ts';
+import { startSpot } from '../game/World.ts';
 import type { Account, SaveStore } from '../net/SaveStore.ts';
 import { paintDoll } from './Doll.ts';
 import { icon, waxSeal } from './ProceduralIcons.ts';
@@ -198,7 +198,7 @@ export class Title {
     }
     go.disabled = true;
     try {
-      const hero = createCharacter({ name: clean, title, look: rest, allegiance, origin }, SPAWN, crypto.randomUUID());
+      const hero = createCharacter({ name: clean, title, look: rest, allegiance, origin }, startSpot(), crypto.randomUUID());
       this.enter(await this.store.create(hero, pass === '' ? null : pass), true);
     } catch (x) {
       err.textContent = x instanceof Error ? x.message : 'Could not save your character.';

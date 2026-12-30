@@ -75,7 +75,7 @@ export class Game implements BackendEvents {
   use: Use | null = null;
   holding = 0;
   time = 0;
-  daylight = 1;
+  daylight = daylightAt(Date.now());
   /** Local fog strength, 0 to 1: the region plus any fissure nearby. */
   dredge = 0;
   tension = 0;

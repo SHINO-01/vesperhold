@@ -3,8 +3,8 @@ import { fbm, hashString, mulberry32 } from '../src/engine/Prng.ts';
 import { CHUNK, CHUNKS_X, CHUNKS_Y, PLAYER_RADIUS, WORLD_H, WORLD_W } from '../src/game/constants.ts';
 import { Pathfinder } from '../src/game/Pathfinder.ts';
 import { Player } from '../src/game/Player.ts';
-import { BIOME_IDS } from '../src/game/terrain.ts';
-import { SPAWN, TOWNS, World } from '../src/game/World.ts';
+import { BIOME_IDS, F } from '../src/game/terrain.ts';
+import { SPAWN, STARTS, TOWNS, World, startSpot } from '../src/game/World.ts';
 import { AoIManager, HYSTERESIS, chunkIndexOf, neighbourhood, roomName } from '../src/net/AoIManager.ts';
 import { makeHero } from './helpers.ts';
 
@@ -56,6 +56,22 @@ describe('the first road', () => {
 describe('collision', () => {
   it('treats everything beyond the edge as solid', () => {
     for (const [x, y] of [[-1, 5], [5, -1], [WORLD_W + 1, 5], [5, WORLD_H + 1]] as const) expect(world.solid(x, y)).toBe(true);
+  });
+  it('starts new characters on open, safe ground with room between them', () => {
+    const spots = STARTS.map((_, i) => startSpot((i + 0.5) / STARTS.length));
+    const fern = world.flora.flat().filter((f) => Math.hypot(f.x - SPAWN.x, f.y - SPAWN.y) < 8);
+    const fire = world.spots.find((s) => s.id === 'hearth:spawn') as { x: number; y: number };
+    const path = new Pathfinder(world);
+    spots.forEach((s, i) => {
+      expect(world.blocked(s.x, s.y, PLAYER_RADIUS + 0.1), `spot ${i} is blocked`).toBe(false);
+      expect(world.flagsAt(s.x, s.y) & F.SAFE, `spot ${i} is not safe`).not.toBe(0);
+      expect(i === 0 || path.find(s.x, s.y, SPAWN.x, SPAWN.y), `spot ${i} is cut off`).toBe(true);
+      expect(Math.hypot(s.x - fire.x, s.y - fire.y), `spot ${i} is in the fire`).toBeGreaterThan(1.2);
+      for (const f of fern) expect(Math.hypot(s.x - f.x, s.y - f.y), `spot ${i} is on a plant`).toBeGreaterThan(0.8);
+      for (const o of spots.slice(i + 1)) expect(Math.hypot(s.x - o.x, s.y - o.y), `spot ${i} is crowded`).toBeGreaterThan(1.5);
+    });
+    expect(startSpot(0)).toEqual({ x: SPAWN.x, y: SPAWN.y });
+    expect(startSpot(0.9999)).toEqual(spots[spots.length - 1]);
   });
   it('leaves the spawn open and connects it to every town', () => {
     expect(world.blocked(SPAWN.x, SPAWN.y, PLAYER_RADIUS)).toBe(false);

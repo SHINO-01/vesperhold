@@ -5,7 +5,7 @@ import { SPAWN, townOf } from './World.ts';
 export type FtueStep = 'fern' | 'bell' | 'tavern' | 'chronicle' | 'contract';
 const ORDER: readonly FtueStep[] = ['fern', 'bell', 'tavern', 'chronicle', 'contract'];
 const HINT: Record<FtueStep, (touch: boolean) => string> = {
-  fern: (t) => `Follow the gold lights to the Salt-Fern by the cart, then ${t ? 'tap the hand button' : 'hold still and press E'} to pick it.`,
+  fern: (t) => `Follow the gold lights to the nearest Salt-Fern, then ${t ? 'tap the hand button' : 'hold still and press E'} to pick it.`,
   bell: (t) => `Head east along the road. If you meet a Hollowed, crouch (${t ? 'the bent figure' : 'C'}) and go round it.`,
   tavern: () => "Get indoors before your nerves go. The Drowned Lantern is the tavern in Vesperhold.",
   chronicle: (t) => `Find the town board outside and open one of the entries. ${t ? 'Tap the hand button' : 'Press E'} to read it.`,

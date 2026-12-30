@@ -72,6 +72,16 @@ const CENTERS: readonly (readonly [number, number, BiomeId])[] = [
 
 /** Spawn beside the dying brazier, north-west of Vesperhold, on the Gilded Marches border. */
 export const SPAWN = { x: 104.5, y: 78.5 } as const;
+/** Places around the first fire where a new character can start, in paces from it, so people who arrive together aren't standing in each other. */
+export const STARTS = [
+  [0, 0], [-1.8, 0.3], [0.2, -1.9], [2, -2.6], [-1.5, -2.6], [3.4, -1], [1.6, 1.4],
+  [0.9, 3], [-2.2, 1.9], [-4, -0.1], [-3.7, 1.5], [4.9, 0.3], [2.6, 2.9],
+] as const;
+/** One of those places, picked by a roll from 0 up to 1. */
+export function startSpot(roll = Math.random()): { x: number; y: number } {
+  const [dx, dy] = STARTS[Math.floor(roll * STARTS.length)] ?? STARTS[0];
+  return { x: SPAWN.x + dx, y: SPAWN.y + dy };
+}
 
 /** Named places outside the towns. Reaching one puts it on the map. */
 export interface Landmark { id: string; name: string; note: string; x: number; y: number }
