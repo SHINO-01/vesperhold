@@ -30,7 +30,7 @@ import { MS, MobSim, type Target } from './MobSim.ts';
 import { Pathfinder } from './Pathfinder.ts';
 import { Player } from './Player.ts';
 import { BIOME_IDS } from './terrain.ts';
-import { LANDMARKS, RIFT_NAMES, SPAWN, type Spot, type SpotType, TOWNS, type World } from './World.ts';
+import { LANDMARKS, RIFT_NAMES, SPAWN, type Spot, type SpotType, TOWNS, type World, firesidePlaces, freePlace } from './World.ts';
 import { type OpContext, type WorldDelta, type WorldOp, applyOp, checkOp, mergeDelta } from './worldOps.ts';
 import { Zones, ZONES } from './Zones.ts';
 
@@ -421,8 +421,10 @@ export class Game implements BackendEvents {
       names.push('1 salt crate');
       p.setMule(this.hero.crates > 0);
     }
-    const h = this.spots.get(this.hero.hearth) ?? this.spots.get('hearth:spawn');
-    p.teleport((h?.x ?? SPAWN.x) - 0.4, (h?.y ?? SPAWN.y) + 1.1);
+    const fire = this.spots.get(this.hero.hearth) ?? this.spots.get('hearth:spawn') ?? SPAWN;
+    const others = [...this.net.peers.values()].filter((o) => o.lastSeen > 0).map((o) => o.pose);
+    const at = freePlace(firesidePlaces(this.world, fire), others) ?? { x: fire.x - 0.4, y: fire.y + 1.1 };
+    p.teleport(at.x, at.y);
     if (this.world.blocked(p.x, p.y, 0.28)) p.unstick();
     p.stand(p.max * 0.55);
     p.composure = Math.max(p.composure, 45);

@@ -4,7 +4,7 @@ import { CHUNK, CHUNKS_X, CHUNKS_Y, PLAYER_RADIUS, WORLD_H, WORLD_W } from '../s
 import { Pathfinder } from '../src/game/Pathfinder.ts';
 import { Player } from '../src/game/Player.ts';
 import { BIOME_IDS, F } from '../src/game/terrain.ts';
-import { SPAWN, STARTS, TOWNS, World, startSpot } from '../src/game/World.ts';
+import { SPAWN, STARTS, TOWNS, World, firesidePlaces, freePlace, startSpot } from '../src/game/World.ts';
 import { AoIManager, HYSTERESIS, chunkIndexOf, neighbourhood, roomName } from '../src/net/AoIManager.ts';
 import { makeHero } from './helpers.ts';
 
@@ -72,6 +72,32 @@ describe('collision', () => {
     });
     expect(startSpot(0)).toEqual({ x: SPAWN.x, y: SPAWN.y });
     expect(startSpot(0.9999)).toEqual(spots[spots.length - 1]);
+  });
+  it('has room to wake around every fire, and picks a place nobody is using', () => {
+    const fires = world.spots.filter((s) => s.type === 'hearth');
+    // One in each town, and the one where the road comes in.
+    expect(fires).toHaveLength(TOWNS.length + 1);
+    for (const fire of fires) {
+      const places = firesidePlaces(world, fire);
+      expect(places.length, fire.id).toBeGreaterThanOrEqual(8);
+      const path = new Pathfinder(world);
+      places.forEach((p, i) => {
+        expect(world.blocked(p.x, p.y, PLAYER_RADIUS), `${fire.id} ${i} is blocked`).toBe(false);
+        // Other players only accept a waking within four paces of a fire.
+        expect(Math.hypot(p.x - fire.x, p.y - fire.y)).toBeLessThan(3.6);
+        const q = places[(i + 1) % places.length] as { x: number; y: number };
+        expect(path.find(p.x, p.y, q.x, q.y), `${fire.id} ${i} is cut off`).toBe(true);
+        for (const o of places.slice(i + 1)) expect(Math.hypot(p.x - o.x, p.y - o.y), `${fire.id} ${i} is crowded`).toBeGreaterThan(1.4);
+      });
+      // Fill the fireside one by one. Nobody shares until there is nowhere left.
+      const here: { x: number; y: number }[] = [];
+      for (let i = 0; i < places.length; i++) {
+        const p = freePlace(places, here, (i * 0.37) % 1);
+        expect(p !== null && !here.includes(p), `${fire.id} reused a place`).toBe(true);
+        if (p) here.push(p);
+      }
+      expect(freePlace(places, here, 0.5)).not.toBeNull();
+    }
   });
   it('leaves the spawn open and connects it to every town', () => {
     expect(world.blocked(SPAWN.x, SPAWN.y, PLAYER_RADIUS)).toBe(false);

@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '../src/game/Game.ts';
-import { SPAWN, World } from '../src/game/World.ts';
+import { SPAWN, World, firesidePlaces } from '../src/game/World.ts';
 import { MobPacket, PF, POSE_BYTES, decodeMobs, decodePose, encodePose } from '../src/net/codec.ts';
 import { HostElection } from '../src/net/HostElection.ts';
 import { pack, unpack } from '../src/net/msgpack.ts';
@@ -155,6 +155,31 @@ describe('peer mesh', () => {
     b.g.net.op(b.g.chunk(), { t: 'entry', entry });
     await settle();
     for (const { g } of [a, b]) expect(g.state.chronicleEntries.some((e) => e.entryHash === entry.entryHash)).toBe(true);
+  });
+
+  it('wakes the fallen beside the fire, clear of whoever is there, where others can see them', async () => {
+    const hub = new Hub();
+    const a = await join(hub, 'ann');
+    const b = await join(hub, 'bea', 1);
+    const fire = world.spots.find((s) => s.id === 'hearth:spawn') as { x: number; y: number };
+    const places = firesidePlaces(world, fire);
+    // Ann stands on the place a middling roll would have given Bea.
+    const taken = places[Math.floor(places.length / 2)] as { x: number; y: number };
+    a.g.player.teleport(taken.x, taken.y);
+    await run([a.g, b.g], 350);
+    b.g.player.vitality = 0;
+    b.g.player.fall();
+    await run([a.g, b.g], 250);
+    const roll = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    b.g.yield();
+    roll.mockRestore();
+    const p = b.g.player;
+    expect(p.down).toBeLessThan(0);
+    expect(Math.hypot(p.x - fire.x, p.y - fire.y)).toBeLessThan(3.6);
+    expect(Math.hypot(p.x - a.g.player.x, p.y - a.g.player.y)).toBeGreaterThan(1.2);
+    await run([a.g, b.g], 350);
+    const seen = a.g.net.peers.get('uid-bea');
+    expect(Math.hypot((seen?.pose.x ?? 0) - p.x, (seen?.pose.y ?? 0) - p.y)).toBeLessThan(0.3);
   });
 
   it('promotes the next peer when the host vanishes, keeping the world', async () => {

@@ -83,6 +83,29 @@ export function startSpot(roll = Math.random()): { x: number; y: number } {
   return { x: SPAWN.x + dx, y: SPAWN.y + dy };
 }
 
+/** Open places around a fire where somebody can wake, in two rings, all near enough to feel the warmth. */
+export function firesidePlaces(world: World, fire: Pt): Pt[] {
+  const out: Pt[] = [];
+  for (const [r, n, turn] of [[1.7, 6, 0.3], [3.3, 12, 0]] as const) {
+    for (let i = 0; i < n; i++) {
+      const a = ((i + turn) / n) * Math.PI * 2;
+      const x = fire.x + Math.cos(a) * r;
+      const y = fire.y + Math.sin(a) * r;
+      if (world.blocked(x, y, 0.38) || !(world.flagsAt(x, y) & F.REACH) || world.flagsAt(x, y) & F.WATER) continue;
+      if (world.spots.some((s) => Math.hypot(s.x - x, s.y - y) < 1)) continue;
+      if ((world.flora[world.chunkIndex(x, y)] ?? []).some((f) => Math.hypot(f.x - x, f.y - y) < 0.7)) continue;
+      out.push({ x, y });
+    }
+  }
+  return out;
+}
+/** Picks a place nobody is standing on. If they're all taken, any of them will do. */
+export function freePlace(places: readonly Pt[], others: readonly Pt[], roll = Math.random()): Pt | null {
+  const free = places.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 1.2));
+  const from = free.length > 0 ? free : places;
+  return from[Math.floor(roll * from.length)] ?? null;
+}
+
 /** Named places outside the towns. Reaching one puts it on the map. */
 export interface Landmark { id: string; name: string; note: string; x: number; y: number }
 export const LANDMARKS: readonly Landmark[] = [
